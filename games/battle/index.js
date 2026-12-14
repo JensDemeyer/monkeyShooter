@@ -1,9 +1,16 @@
 'use strict';
 
+/**
+ * De koppeling van Bananen-battle met de hub (lib/room.js): naam, schema, presets, welkomstbericht
+ * en de extra admin-acties. De eigenlijke game staat in game.js.
+ */
+
+const { Game } = require('./game');
+const { W, H, PLAYER_R } = require('./maps');
 const {
-  Game, W, H, PLAYER_R, WEAPONS, AVATARS, BOT_SKILLS, RULES, PRESETS, BASE_SPEED,
-  DASH_TIME, DASH_SPEED, DASH_CD, PEEL_CD, MUD_SLOW, BOOST_MUL,
-} = require('./game');
+  WEAPONS, AVATARS, BASE_SPEED, DASH_TIME, DASH_SPEED, DASH_CD, PEEL_CD, MUD_SLOW, BOOST_MUL,
+} = require('./config');
+const { BOT_SKILLS, RULES, PRESETS } = require('./rules');
 
 const skillArg = (v) => (Number.isInteger(v) && v >= 0 && v < BOT_SKILLS.length ? v : undefined);
 
@@ -13,6 +20,8 @@ module.exports = {
   icon: '🍌',
   kind: 'Tegen elkaar',
   blurb: 'Eén tegen één tegen één! Schiet je tegenstanders, pak de Gouden Kroon en word de baas van de arena. Bots vullen aan.',
+  card: { art: ['🥥', '🍌', '🚀'], colors: ['#ffe58a', '#ffb86b'] }, // plaatje op het startscherm
+  phases: { idle: 'Leeg', countdown: 'Aftellen…', play: 'Bezig', over: 'Einduitslag' }, // leesbare namen voor game.phase
   schema: RULES,
   presets: PRESETS,
   actions: [

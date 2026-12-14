@@ -1,5 +1,10 @@
 'use strict';
 
+/**
+ * De arena: afmetingen, spawnplekken en `generateArena`, dat elke ronde een nieuwe eerlijke
+ * (gespiegelde) kaart maakt met obstakels, kratten, zones en plekken voor cadeautjes.
+ */
+
 const W = 1600;
 const H = 900;
 const PLAYER_R = 18;

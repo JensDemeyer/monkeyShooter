@@ -1,8 +1,16 @@
 'use strict';
 
-const {
-  Game, W, H, PLAYER_R, UPGRADES, MONKEY_TYPES, BOSSES, DASH_TIME, DASH_SPEED, MUD_SLOW, BOT_SKILLS, RULES, PRESETS,
-} = require('./game');
+/**
+ * De koppeling met de hub: naam en omschrijving van de game, wat een nieuwe speler te zien krijgt (welcome, intro),
+ * welke berichten en admin-acties er voor deze game bestaan en hoe de upgrade-keuzes bij de spelers terechtkomen.
+ * Het spel zelf staat in game.js.
+ */
+
+const { Game } = require('./game');
+const { W, H, PLAYER_R } = require('./world');
+const { BOSSES } = require('./bosses');
+const { UPGRADES, MONKEY_TYPES, DASH_TIME, DASH_SPEED, MUD_SLOW } = require('./config');
+const { BOT_SKILLS, RULES, PRESETS } = require('./rules');
 const { TIERS, publicClasses } = require('./classes');
 
 const skillArg = (v) => (Number.isInteger(v) && v >= 0 && v < BOT_SKILLS.length ? v : undefined);
@@ -13,6 +21,8 @@ module.exports = {
   icon: '🐵',
   kind: 'Samen tegen de aapjes',
   blurb: 'Samen tegen golven aapjes en gemene bazen! Schiet met bananen, kies upgrades, red elkaar en kom zo ver mogelijk. AI-maatjes doen mee als je met te weinig bent.',
+  card: { art: ['🌴', '🐵', '🍌'], colors: ['#b9e8ff', '#8fd6a3'] }, // plaatje op het startscherm
+  phases: { idle: 'Leeg', break: 'Pauze tussen golven', wave: 'Golf bezig', over: 'Einduitslag' }, // leesbare namen voor game.phase
   schema: RULES,
   presets: PRESETS,
   create: () => new Game(),

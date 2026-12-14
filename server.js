@@ -7,7 +7,7 @@ const { Room } = require('./lib/room');
 const { Loop } = require('./lib/loop');
 const { createStatic } = require('./lib/static');
 
-const GAMES = [require('./games/battle'), require('./games/aapjes')];
+const GAMES = require('./games');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const HOUSEKEEPING_MS = 10000;
 
@@ -23,14 +23,15 @@ function lanUrls(port) {
 
 /**
  * Eén server voor alle games: het startscherm op /, elke game op /<id>/ met een eigen kamer
- * (eigen spelers, eigen admin) achter /ws/<id>.
+ * (eigen spelers, eigen admin) achter /ws/<id>. Welke games er zijn staat in games/index.js;
+ * tests kunnen een eigen lijst meegeven.
  */
-function createGameServer() {
+function createGameServer({ games = GAMES } = {}) {
   let port = 0;
   const rooms = new Map();
   const roomList = [];
   const loop = new Loop(roomList);
-  for (const mod of GAMES) {
+  for (const mod of games) {
     const room = new Room(mod, { onActive: () => loop.ensure(), urls: () => lanUrls(port) });
     rooms.set(mod.id, room);
     roomList.push(room);

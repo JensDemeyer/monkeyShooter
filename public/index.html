@@ -6,41 +6,7 @@
 <meta name="theme-color" content="#a8e6a1">
 <link rel="icon" href="data:,">
 <title>Kies je game 🎮</title>
-<style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: #b6e9a9; color: #294638;
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
-  body { background: radial-gradient(circle at 15% 10%, #d8f5c8 0, transparent 45%), radial-gradient(circle at 90% 90%, #fbe9a8 0, transparent 40%), #b6e9a9;
-    min-height: 100dvh; padding: 24px 16px 40px; }
-  main { max-width: 980px; margin: 0 auto; text-align: center; }
-  h1 { margin: 8px 0 4px; font-size: clamp(30px, 7vw, 52px); color: #28643f; text-shadow: 0 3px 0 #fff; }
-  .sub { margin: 0 0 18px; color: #4e6858; font-weight: 700; }
-  .name { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 0 auto 26px; }
-  .name label { font-weight: 800; }
-  .name input { width: min(260px, 70vw); padding: 12px 14px; font-size: 20px; text-align: center; border-radius: 16px; border: 3px solid #c5dfb1;
-    background: #fff; color: #294638; outline: none; }
-  .name input:focus { border-color: #f5bb3d; }
-  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
-  .card { display: flex; flex-direction: column; text-align: left; text-decoration: none; color: inherit; background: #fff9e9; border: 5px solid #fff;
-    border-radius: 30px; overflow: hidden; box-shadow: 0 12px 0 #347847, 0 22px 40px #23543b55; transition: transform .15s, filter .15s; cursor: pointer; }
-  .card:hover, .card:focus-visible { transform: translateY(-5px); filter: brightness(1.03); outline: none; }
-  .art { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 22px 10px 14px; font-size: 64px; line-height: 1; }
-  .card[data-game=battle] .art { background: linear-gradient(135deg, #ffe58a, #ffb86b); }
-  .card[data-game=aapjes] .art { background: linear-gradient(135deg, #b9e8ff, #8fd6a3); }
-  .art span:nth-child(2) { font-size: 84px; margin: 0 4px; }
-  .info { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .info h2 { margin: 0; font-size: 28px; color: #28643f; }
-  .kind { display: inline-block; align-self: flex-start; padding: 3px 12px; border-radius: 99px; background: #e4f2cf; font-weight: 800; font-size: 13px; color: #3c6b46; }
-  .blurb { margin: 0; color: #4e6858; line-height: 1.4; flex: 1; }
-  .live { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
-  .chip { padding: 4px 11px; border-radius: 99px; background: #fff; border: 2px solid #e4ecd6; font-weight: 800; font-size: 13px; }
-  .chip.warn { background: #ffe9c7; border-color: #ffd28a; }
-  .go { margin-top: 4px; padding: 13px; text-align: center; border-radius: 16px; background: #ffcb45; color: #453514; font-size: 21px; font-weight: 900; box-shadow: 0 5px 0 #d99526; }
-  .card:hover .go { filter: brightness(1.05); }
-  .foot { margin-top: 28px; color: #4e6858; font-size: 14px; }
-  .urls { display: inline-block; margin-top: 6px; font-family: Consolas, monospace; color: #31714b; font-size: 15px; word-break: break-all; }
-  .offline { margin: 24px 0; color: #a63e39; font-weight: 800; }
-</style>
+<link rel="stylesheet" href="hub.css">
 </head>
 <body>
 <main>
@@ -56,55 +22,6 @@
 </main>
 
 <script src="shared/store.js"></script>
-<script>
-'use strict';
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ART = { battle: ['🥥', '🍌', '🚀'], aapjes: ['🌴', '🐵', '🍌'] };
-const PHASES = { idle: 'Leeg', countdown: 'Aftellen…', play: 'Bezig', over: 'Einduitslag', break: 'Pauze tussen golven', wave: 'Golf bezig' };
-
-$('name').value = playerStore.name();
-$('name').addEventListener('input', () => playerStore.setName($('name').value.trim()));
-
-function chips(g) {
-  const out = [];
-  if (g.humans === 0) out.push('<span class="chip">✨ Leeg: jij wordt admin 👑</span>');
-  else out.push(`<span class="chip">👥 ${g.humans} ${g.humans === 1 ? 'speler' : 'spelers'}${g.players > g.humans ? ` + ${g.players - g.humans} 🤖` : ''} · max ${g.max}</span>`);
-  if (g.humans > 0) out.push(`<span class="chip">${esc(PHASES[g.phase] || g.phase)}</span>`);
-  if (g.admin) out.push(`<span class="chip">👑 ${esc(g.admin)}</span>`);
-  if (g.joinMode === 'approve') out.push('<span class="chip warn">✋ Toelating nodig</span>');
-  if (g.joinMode === 'locked') out.push('<span class="chip warn">🔒 Gesloten</span>');
-  if (g.paused) out.push('<span class="chip warn">⏸️ Gepauzeerd</span>');
-  return out.join('');
-}
-
-let built = false;
-function render(list) {
-  if (!built) {
-    $('games').innerHTML = list.map((g) =>
-      `<a class="card" data-game="${esc(g.id)}" href="${esc(g.id)}/">` +
-      `<div class="art">${(ART[g.id] || [g.icon]).map((e) => `<span>${e}</span>`).join('')}</div>` +
-      `<div class="info"><h2>${esc(g.icon)} ${esc(g.name)}</h2><span class="kind">${esc(g.kind)}</span>` +
-      `<p class="blurb">${esc(g.blurb)}</p><div class="live"></div><div class="go">Spelen ▶</div></div></a>`).join('');
-    built = true;
-  }
-  for (const g of list) $('games').querySelector(`[data-game="${g.id}"] .live`).innerHTML = chips(g);
-}
-
-async function poll() {
-  try {
-    const res = await fetch('api/games', { cache: 'no-store' });
-    const data = await res.json();
-    $('offline').hidden = true;
-    render(data.games);
-    $('urls').innerHTML = data.urls.map((u) => `<div>${esc(u)}</div>`).join('') || esc(location.origin);
-  } catch {
-    $('offline').hidden = false;
-  }
-}
-poll();
-setInterval(() => { if (!document.hidden) poll(); }, 2500);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
-</script>
+<script src="hub.js"></script>
 </body>
 </html>

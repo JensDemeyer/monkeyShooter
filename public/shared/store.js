@@ -15,7 +15,7 @@
     } catch { /* privémodus: dan onthouden we niets */ }
   };
   global.playerStore = {
-    name: () => get('player-name') || get('battle-name') || get('aapjes-name') || '',
+    name: () => get('player-name') || '',
     setName: (n) => set('player-name', n),
     cid() {
       let id = get('player-cid');

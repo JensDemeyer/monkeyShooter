@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "description": "Game-hub voor het LAN: kies tussen Bananen-battle (tegen elkaar) en Aapjes-aanval (samen tegen de aapjes), elk met een eigen admin",
   "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\" \"games/*/test/*.test.js\""
   },
   "license": "MIT",
   "dependencies": {
